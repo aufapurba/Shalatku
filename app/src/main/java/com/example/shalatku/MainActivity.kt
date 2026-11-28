@@ -75,12 +75,9 @@ fun ShalatkuApp(viewModel: SalatKuViewModel = viewModel()) {
                 onRefreshPrayerTimes = viewModel::loadPrayerTimes,
                 modifier = contentModifier
             )
-            1 -> TrackerScreen(
-                prayers = uiState.prayers,
-                donePrayers = uiState.donePrayers,
-                doneCount = uiState.doneCount,
-                onToggle = viewModel::togglePrayer,
-                onClear = viewModel::clearPrayers,
+            1 -> TrackerTabWithDetail(
+                viewModel = viewModel,
+                uiState = uiState,
                 modifier = contentModifier
             )
             2 -> TasbihScreen(

@@ -40,3 +40,42 @@ Status centang tidak ikut hilang karena disimpan di `SalatKuViewModel`, bukan di
 
 ## Video pengujian
 Link video: https://drive.google.com/drive/folders/1n9S9evopTUS22iEPOVtZDSOcNIq0GpjC?usp=sharing
+
+
+---
+
+# Tugas Meeting 18: Pola Navigasi Multi-Layar
+
+Navigasi tingkat atas SalatKu sekarang memakai satu `NavHost` yang menggerakkan `NavigationBar` dan layar detail sekaligus. Mekanisme lama `when (selected)` beserta `rememberSaveable` sudah dihapus, begitu juga `TrackerTabWithDetail` dari Meeting 17.
+
+## Yang dikerjakan
+
+**Task A: lima route.** `Destinations.kt` berisi `Home`, `Tracker`, `Tasbih`, `Log` (semuanya `object`), dan `PrayerDetail(name)` (`data class`), semuanya `@Serializable`. Nama `Log` tidak bentrok dengan `android.util.Log` karena kelas itu tidak di-import di project ini, jadi namanya dipertahankan dan tidak perlu alias atau pergantian nama.
+
+**Task B: satu NavHost tingkat atas.** `ShalatkuApp` dipindah ke `AppNavigation.kt`. `NavigationBar` menandai item aktif dengan `hasRoute` dan disembunyikan saat tujuan sekarang adalah `PrayerDetail`. Pindah tab dilakukan lewat `navigateToTopLevel`, yang memakai `popUpTo(Home) { saveState = true }`, `launchSingleTop = true`, dan `restoreState = true`. Keempat tab dan `PrayerDetail` terdaftar sebagai `composable<T>` di NavHost yang sama.
+
+**Task C: NavHost bersarang dihapus.** `TrackerTab.kt` yang berisi `TrackerTabWithDetail` dihapus, dan `getPrayerByName` dipindah ke `AppNavigation.kt`. `PrayerDetail` sekarang menjadi tujuan di NavHost tingkat atas, bukan di dalam isi tab Tracker.
+
+**Tambahan: tab Log.** Project sebelumnya baru punya tiga tab, jadi dibuat `LogScreen.kt` sederhana yang menampilkan status salat hari ini (sudah atau belum) dari `donePrayers`. `MainActivity.kt` kini hanya memanggil `ShalatkuApp()`. Fungsi `ShalatkuApp` dipindah ke file lain karena import ikon `Home` di `MainActivity` bentrok dengan route `Home`.
+
+## Hasil pengujian back-stack (Task D)
+
+| No | Aksi | Hasil nyata |
+|----|------|-------------|
+| 1 | Buka aplikasi | Home tampil dan item Home terpilih di Navigation Bar. |
+| 2 | Tap Tracker, lalu Tasbih, lalu Home | Layar berganti sesuai tab yang diketuk dan item terpilih mengikuti. |
+| 3 | Di Tracker, tap baris sholat | Layar detail menampilkan sholat itu dan Navigation Bar hilang. |
+| 4 | Tap Back | Kembali ke Tracker dan Navigation Bar muncul lagi. |
+| 5 | Tap sholat yang berbeda | Detail menampilkan sholat yang baru, bukan yang sebelumnya. |
+| 6 | Tap tab Tracker berulang kali, lalu tekan Back sistem | Langsung kembali ke Home, tidak ada entri Tracker berulang di back stack. |
+| 7 | Centang sholat di Tracker, pindah ke Home, kembali ke Tracker | Status centang tetap tersimpan. |
+
+Status centang di skenario 7 bertahan karena disimpan di `SalatKuViewModel`, bukan di layar atau NavHost.
+
+## Justifikasi pola navigasi (Task E)
+
+Navigation Bar masih tepat untuk SalatKu sekarang karena jumlah tujuan tingkat atasnya ada 4 (Home, Tracker, Tasbih, Log), masih di dalam rentang 3-5 pada tabel, dan keempatnya dibuka sering, hampir setiap hari, sehingga perlu mudah dijangkau di layar HP. Kalau versi proyek kelompok tumbuh menjadi 7-8 bagian, baris yang berlaku bergeser ke Navigation Drawer (5+ item), karena jumlahnya melewati batas atas Navigation Bar (5) sebanyak 2-3 item. Dalam kasus itu saya tidak akan menaruh semuanya di bar, melainkan menyisakan Home, Tracker, Tasbih, dan Log di Navigation Bar dan memindahkan bagian yang jarang dibuka, misalnya Settings, Help, dan Archive, ke Drawer. Pembagian ini berdasarkan frekuensi penggunaan, bukan sekadar jumlah: bagian harian tetap satu ketukan dari layar mana pun, sedangkan bagian yang dibuka sesekali tidak perlu memakai ruang permanen di bar.
+
+## Video pengujian
+
+Link video: https://drive.google.com/drive/folders/1ldcQISMxVx7VYUUe13i5RpRuhbQuUUT2?usp=sharing

@@ -7,6 +7,9 @@ data class SalatKuUiState(
     val completedRounds: Int = 0,
     val roundSize: Int = 33,
     val prayerTimes: PrayerTimesUiState = PrayerTimesUiState.Success(samplePrayers),
+    val isLoading: Boolean = false,
+    val errorMessage: String? = null,
+    val reminder: String? = null,
 ) {
     // Derived state: dihitung dari donePrayers, tidak disimpan terpisah
     val doneCount: Int

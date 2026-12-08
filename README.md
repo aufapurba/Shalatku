@@ -79,3 +79,33 @@ Navigation Bar masih tepat untuk SalatKu sekarang karena jumlah tujuan tingkat a
 ## Video pengujian
 
 Link video: https://drive.google.com/drive/folders/1ldcQISMxVx7VYUUe13i5RpRuhbQuUUT2?usp=sharing
+
+---
+
+# Tugas Meeting 19: Coroutines dan Pemuatan Data Asinkron
+
+Daftar waktu sholat sekarang bisa dimuat secara asinkron dengan simulasi jaringan, memakai suspend function, `viewModelScope.launch`, `Dispatchers.IO`, `coroutineScope` dengan `async`, pembatalan `Job`, dan penanganan error.
+
+## Yang dikerjakan
+
+**Task A: repository.** `data/PrayerRepository.kt` berisi tiga suspend function, yaitu `getPrayers()` (delay 2 detik), `getPrayersWithFailure()` (delay 1 detik lalu melempar `IOException`), dan `getReminder()` (delay 1 detik). Ketiganya berjalan di `Dispatchers.IO` lewat `withContext`.
+
+**Task B: state.** `SalatKuUiState` mendapat tiga field baru dengan nilai awal aman: `isLoading`, `errorMessage`, dan `reminder`.
+
+**Task C: ViewModel.** `SalatKuViewModel` menyimpan `loadJob` dan menambah `loadPrayers(shouldFail)` serta `cancelLoading()`. `loadPrayers` memanggil `loadJob?.cancel()` sebelum memulai load baru. Pemuatan daftar sholat dan reminder berjalan paralel lewat `coroutineScope { async { ... }; async { ... } }`, dibungkus `try/catch` yang hanya menangkap `IOException` supaya `CancellationException` tidak ikut tertelan.
+
+**Task D: UI.** `HomeScreen` mendapat tombol Load, Load (fail), dan Cancel, indikator loading, pesan error berwarna merah, dan teks reminder. Fungsi `loadPrayerTimes()` dan tombol Refresh yang sudah ada tetap dipertahankan, dan `AppNavigation.kt` menyambungkan semua callback baru ke ViewModel.
+
+## Hasil pengujian
+
+| No | Aksi | Hasil nyata |
+|----|------|-------------|
+| 1 | Tap Load | Indikator loading tampil sekitar 2 detik, lalu hilang dan teks reminder muncul. Daftar sholat tampak sama karena data simulasinya sama dengan data awal. |
+| 2 | Tap Load lalu langsung Cancel | Indikator loading langsung hilang. Daftar sholat dan reminder tidak berubah. |
+| 3 | Tap Load (fail) | Sekitar 1 detik kemudian muncul pesan "Error: No connection". Daftar sholat tidak terhapus. |
+| 4 | Tap Load dua kali cepat | Hanya satu hasil yang ditampilkan karena load pertama dibatalkan oleh load kedua. |
+| 5 | Putar layar saat loading | Indikator loading tetap tampil setelah layar berputar, karena state disimpan di ViewModel yang sama. |
+
+## Video pengujian
+
+Link video: https://drive.google.com/drive/folders/1FCWo0OqMpwnT4o1RaJI-dW6rk2rYlxyW?usp=sharing
